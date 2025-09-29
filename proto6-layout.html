@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Curriculum Activity and Attendance App</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+  --cyan-light: #91F0FD; 
+  --cyan-dark: #05C3DE; 
+  --purple-dark: #5F4B8B;
+  --purple-light: #AD9FCB; 
+  --text-dark: #2D2926; 
+  --bg-light: #F8F8FF;
+  --grey-light: #D9D9D6; 
+  --white: #FFFFFF; 
+  --green: #4CAF50;
+  --red: #F44336; 
+  --shadow: rgba(45, 41, 38, 0.1); 
+  --blue: #2196F3;
+}
+
+* { 
+  margin: 0; 
+  padding: 0; 
+  box-sizing: border-box; 
+}
+
+body {
+  font-family: 'Poppins', sans-serif; 
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+}
+
+#container {
+  display: grid; 
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  transition: grid-template-columns 0.4s ease;
+}
+
+#container.dashboard-active { 
+  grid-template-columns: 0 1fr; 
+}
+
+#sidebar {
+  background-color: var(--white); 
+  padding: 2.5em 1.5em;
+  border-right: 1px solid var(--grey-light); 
+  display: flex; 
+  flex-direction: column;
+  gap: 2rem;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  opacity: 1; 
+  visibility: visible;
+}
+
+#container.dashboard-active #sidebar { 
+  opacity: 0; 
+  visibility: hidden; 
+  padding: 0; 
+}
+
+#main-content {
+  display: flex; 
+  justify-content: center; 
+  align-items: flex-start;
+  padding: 2em; 
+  overflow-y: auto;
+}
+
+.content-wrapper { 
+  width: 100%; 
+  max-width: 1200px; 
+}
+
+.sidebar-btn { 
+  background-color: transparent; 
+  border: 1px solid var(--grey-light); 
+  border-radius: 8px; 
+  padding: 1rem; 
+  width: 100%; 
+  text-align: left; 
+  font-family: 'Poppins', sans-serif; 
+  font-size: 1rem; 
+  font-weight: 500; 
+  color: var(--text-dark); 
+  cursor: pointer; 
+  transition: all 0.2s ease-in-out; 
+}
+
+.sidebar-btn:hover { 
+  border-color: var(--purple-light); 
+  background-color: var(--bg-light); 
+  transform: translateX(5px); 
+}
+
+.sidebar-btn.active { 
+  background-color: var(--purple-dark); 
+  color: var(--white); 
+  border-color: var(--purple-dark); 
+}
+
+#logoutBtn { 
+  position: fixed; 
+  top: 20px; 
+  right: 20px; 
+  z-index: 1001; 
+  background-color: var(--red); 
+  color: var(--white); 
+  border: none; 
+  border-radius: 8px; 
+  padding: 0.75rem 1.25rem; 
+  font-weight: 600; 
+  cursor: pointer; 
+  transition: all 0.3s ease; 
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+}
+
+h1, h2, h3 { 
+  font-weight: 600; 
+}
+
+h1 { 
+  text-align: center; 
+  margin-bottom: 0.5rem; 
+  color: var(--purple-dark); 
+}
+
+h2 { 
+  margin-bottom: 1.5rem; 
+  color: var(--text-dark); 
+}
+
+h3 { 
+  margin-bottom: 1rem; 
+  color: var(--purple-dark); 
+  border-bottom: 2px solid var(--purple-light); 
+  padding-bottom: 0.5rem; 
+}
+
+label { 
+  display: block; 
+  margin-bottom: 0.5rem; 
+  font-weight: 500; 
+  color: var(--purple-dark); 
+}
+
+input, textarea, select { 
+  width: 100%; 
+  padding: 0.75rem 1rem; 
+  margin-bottom: 1.25rem; 
+  border: 1px solid var(--grey-light); 
+  border-radius: 6px; 
+  font-size: 1rem; 
+  transition: all 0.2s ease; 
+  background: #fff; 
+}
+
+.form-inline { 
+  display: flex; 
+  gap: 1rem; 
+  align-items: center; 
+}
+
+.form-inline input { 
+  flex-grow: 1; 
+  margin-bottom: 0; 
+}
+
+.form-inline button { 
+  margin-top: 0; 
+  margin-bottom: 0; 
+  padding: 0.75rem 1rem; 
+  font-size: 0.9rem; 
+}
+
+input:focus, textarea:focus, select:focus { 
+  outline: none; 
+  border-color: var(--purple-dark); 
+  box-shadow: 0 0 0 3px rgba(95, 75, 139, 0.2); 
+}
+
+.submit-btn { 
+  width: 100%; 
+  padding: 0.85rem; 
+  background-color: var(--cyan-dark); 
+  color: var(--white); 
+  border: none; 
+  border-radius: 6px; 
+  font-size: 1.1rem; 
+  font-weight: 600; 
+  cursor: pointer; 
+  margin-top: 1rem; 
+  transition: all 0.2s ease; 
+}
+
+.dashboard-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+  gap: 1.5rem; 
+}
+
+.card { 
+  background-color: var(--white); 
+  border-radius: 12px; 
+  padding: 1.5rem; 
+  box-shadow: 0 4px 12px var(--shadow); 
+}
+
+.card ul { 
+  list-style: none; 
+  padding-left: 0; 
+}
+
+.card li { 
+  padding: 1rem 0; 
+  border-bottom: 1px solid var(--grey-light); 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  flex-wrap: wrap; 
+}
+
+.card li:last-child { 
+  border-bottom: none; 
+}
+
+.remove-btn { 
+  background: var(--red); 
+  color: white; 
+  border: none; 
+  border-radius: 5px; 
+  padding: 0.3rem 0.7rem; 
+  cursor: pointer; 
+  font-size: 0.8rem; 
+  font-weight: 500; 
+  margin-left: 1rem; 
+}
+
+.student-list { 
+  max-height: 400px; 
+  overflow-y: auto; 
+  padding-right: 10px; 
+}
+
+.student-item { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 0.75rem 0.25rem; 
+  border-bottom: 1px solid var(--grey-light); 
+}
+
+.status-badge { 
+  padding: 0.2rem 0.6rem; 
+  border-radius: 12px; 
+  color: white; 
+  font-size: 0.8rem; 
+  font-weight: 500; 
+}
+
+.badge-good { 
+  background-color: var(--green); 
+}
+
+.badge-avg { 
+  background-color: #FFC107; 
+}
+
+.badge-poor { 
+  background-color: var(--red); 
+}
+
+.dashboard-actions { 
+  display: flex; 
+  gap: 1rem; 
+  margin-top: 1rem; 
+}
+
+.action-btn { 
+  flex: 1; 
+  padding: 0.75rem; 
+  background-color: var(--purple-dark); 
+  color: white; 
+  border: none; 
+  border-radius: 6px; 
+  font-weight: 500; 
+  cursor: pointer; 
+}
+
+.tabs { 
+  display: flex; 
+  border-bottom: 2px solid var(--grey-light); 
+  margin-bottom: 1.5rem; 
+}
+
+.tab-btn { 
+  padding: 0.75rem 1.5rem; 
+  border: none; 
+  background: transparent; 
+  cursor: pointer; 
+  font-size: 1rem; 
+  font-weight: 500; 
+  color: var(--purple-light); 
+  position: relative; 
+}
+
+.tab-btn.active { 
+  color: var(--purple-dark); 
+}
+
+.tab-btn.active::after { 
+  content: ''; 
+  position: absolute; 
+  bottom: -2px; 
+  left: 0; 
+  right: 0; 
+  height: 2px; 
+  background: var(--purple-dark); 
+}
+
+.assignment-item { 
+  display: block !important; 
+}
+
+.assignment-item > div { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+}
+
+.assignment-submission-form { 
+  margin-top: 1rem; 
+  padding-top: 1rem; 
+  border-top: 1px solid var(--grey-light); 
+}
+
+.assignment-submission-form input[type="file"] { 
+  font-size: 0.9rem; 
+  margin-bottom: 0.5rem; 
+}
+
+.assignment-submission-form button { 
+  background-color: var(--green); 
+  color: white; 
+  border: none; 
+  padding: 0.5rem 1rem; 
+  border-radius: 6px; 
+  cursor: pointer; 
+  width: 100%; 
+  font-weight: 500; 
+}
+
+.hidden { 
+  display: none !important; 
+}
+
+.modal-overlay { 
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%; 
+  background: rgba(0,0,0,0.6); 
+  z-index: 1000; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+}
+
+.modal-content { 
+  background: var(--white); 
+  padding: 2rem; 
+  border-radius: 12px; 
+  width: 90%; 
+  max-width: 600px; 
+}
+
+.modal-header { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 1.5rem; 
+}
+
+.modal-close-btn { 
+  background: transparent; 
+  border: none; 
+  font-size: 1.5rem; 
+  cursor: pointer; 
+  color: var(--text-dark); 
+}
+
+.attendance-modal-list { 
+  max-height: 40vh; 
+  overflow-y: auto; 
+}
+
+.attendance-modal-item { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 0.8rem 0; 
+  border-bottom: 1px solid var(--grey-light); 
+}
+
+.circular-progress { 
+  position: relative; 
+  width: 60px; 
+  height: 60px; 
+  border-radius: 50%; 
+  display: grid; 
+  place-items: center; 
+  background: conic-gradient(var(--cyan-dark) calc(var(--progress-value) * 3.6deg), var(--grey-light) 0deg); 
+  transition: background 0.5s; 
+}
+
+.circular-progress::before { 
+  content: ""; 
+  position: absolute; 
+  width: 80%; 
+  height: 80%; 
+  background-color: var(--white); 
+  border-radius: 50%; 
+}
+
+.progress-value { 
+  position: relative; 
+  font-size: 1rem; 
+  font-weight: 600; 
+  color: var(--purple-dark); 
+}
+
+#toast-container { 
+  position: fixed; 
+  top: 20px; 
+  right: 20px; 
+  z-index: 2000; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+}
+
+.toast { 
+  padding: 15px 20px; 
+  border-radius: 8px; 
+  color: var(--white); 
+  font-weight: 500; 
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+  opacity: 0; 
+  transform: translateX(100%); 
+  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); 
+}
+
+.toast.show { 
+  opacity: 1; 
+  transform: translateX(0); 
+}
+
+.toast.success { 
+  background-color: var(--green); 
+}
+
+.toast.error { 
+  background-color: var(--red); 
+}
+  </style>
+</head>
+<body>
+  <div id="container">
+    
+    <aside id="sidebar">
+      <div>
+          <h2 style="color: var(--purple-dark);">Curriculum App</h2>
+          <p style="color: var(--purple-light);">Select your role to sign in</p>
+      </div>
+      <div id="loginOptions">
+        <button class="sidebar-btn">Student Login</button>
+        <button class="sidebar-btn">Teacher Login</button>
+        <button class="sidebar-btn">Admin Login</button>
+      </div>
+    </aside>
+    
+    <main id="main-content">
+      <div id="content-wrapper" class="content-wrapper">
+          <div id="dashboard-view">
+            </div>
+      </div>
+    </main>
+
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <div id="attendanceModal" class="modal-overlay hidden">
+      <div class="modal-content">
+           <div class="modal-header">
+              <h2 id="attendance-modal-title">Take Attendance</h2>
+              <button class="modal-close-btn">&times;</button>
+          </div>
+          <div id="attendance-modal-body" class="attendance-modal-list"></div>
+          <button class="submit-btn" id="saveAttendanceBtn">Save Attendance</button>
+      </div>
+  </div>
+
+  <div id="assignmentModal" class="modal-overlay hidden">
+      <div class="modal-content">
+           <div class="modal-header">
+              <h2>Create Assignment</h2>
+              <button class="modal-close-btn">&times;</button>
+          </div>
+          <div id="assignment-modal-body">
+              <label for="assignment-title">Title:</label>
+              <input type="text" id="assignment-title" placeholder="e.g., Chapter 5 Problems">
+              <label for="assignment-due">Due Date:</label>
+              <input type="date" id="assignment-due">
+              <label for="assignment-file">Attach File (Optional):</label>
+              <input type="file" id="assignment-file">
+          </div>
+          <button class="submit-btn" id="submitAssignmentBtn">Assign</button>
+      </div>
+  </div>
+  
+  <div id="toast-container"></div>
+
+<script defer>
+ /**
+ * =================================================================================
+ * Smart Curriculum Activity & Attendance App 
+ * By- Team Pixxelraft
+ * Version: 1.0(MVP)
+ * 
+ *
+ * This script is a complete, self-contained front-end application engine.
+ *
+ * Architecture:
+ * - Encapsulated within an IIFE to prevent global scope pollution.
+ * - Organized into a single 'App' object for clarity and maintainability.
+ * - Data-driven rendering ensures the UI always reflects the current application state.
+ * - Modular functions handle specific tasks (e.g., rendering views, handling events).
+ * - Mock database simulates backend data storage and retrieval.
+ * - Responsive design principles for usability across devices.
+ * 
+ * Update Log:(Umair Ali) on 2:25am 12th sept 2025
+ * - v1.0: Initial release with core features for student, teacher, and admin roles.
+ * -Added detailed student performance tracking and attendance management.
+ * -Increased Number of students to 15 with diverse performance metrics.
+ * -Enhanced UI/UX with better feedback mechanisms and responsive design.
+ * 
+ * Update Log:(Pratyusha Sahoo)
+ * 
+ * Update Log:(Sankalpa Puhan) on 10:45pm 11th sept 2025
+ * -Created Login for Students, Teachers & Admin.
+ * 
+ * Update Log:(Rehnuma Parween)
+ * 
+ * Update Log:(Kumar SabhyaSachi)
+ * 
+ * Update Log:(M.chandra Sekhar)
+ * =================================================================================
+ */
+
+(function() {
+    'use strict';
+
+    // --- 1. APPLICATION OBJECT ---
+    const App = {
+        // --- Application State ---
+        state: {
+            currentTeacherId: null,
+            currentClassId: null,
+        },
+
+        // --- Mock Database (Single Source of Truth) ---
+        db: {
+            admins: { "A01": { name: "HOD Champaty" } },
+            teachers: {
+                "T01": { name: "Mr. Pransanjeet Sir", subject: "Digital Electronics", classes: ["C01", "C02", "C03"] },
+                "T02": { name: "Mrs. Monalisa Ma'am", subject: "WAAD", classes: ["C01", "C02", "C03"] },
+                "T03": { name: "Mr. Surya Sir", subject: "OOPS", classes: ["C01", "C02", "C03"] },
+                "T04": { name: "Mr. Sekhresh Sir", subject: "DS", classes: ["C01", "C02", "C03"] },
+                "T05": { name: "Mrs. Prachi Ma'am", subject: "Maths", classes: ["C01", "C02", "C03"] }
+            },
+            students: {
+                "S01": { name: "Sayed Umair Ali", dob: "2007-05-12", attendance: 95, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A+" }, { subject: "WAAD", grade: "A"}, { subject: "OOPS", grade: "A-"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "A+"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S02": { name: "Rehnuma Parween", dob: "2007-08-22", attendance: 88, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A" }, { subject: "WAAD", grade: "B+"}, { subject: "OOPS", grade: "A"}, { subject: "DS", grade: "A-"}, { subject: "Maths", grade: "B"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S03": { name: "Sankalpa Puhan", dob: "2007-02-18", attendance: 76, performance: "Average", grades: [{ subject: "Digital Electronics", grade: "B" }, { subject: "WAAD", grade: "C+"}, { subject: "OOPS", grade: "B-"}, { subject: "DS", grade: "B"}, { subject: "Maths", grade: "C"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S04": { name: "Kumar SabhyaSachi", dob: "2007-11-30", attendance: 99, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A+" }, { subject: "WAAD", grade: "A"}, { subject: "OOPS", grade: "A+"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "A"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S05": { name: "Pratyusha Sahoo", dob: "2007-07-07", attendance: 71, performance: "Poor", grades: [{ subject: "Digital Electronics", grade: "C" }, { subject: "WAAD", grade: "C-"}, { subject: "OOPS", grade: "D"}, { subject: "DS", grade: "C+"}, { subject: "Maths", grade: "B-"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S06": { name: "M.chandra Sekhar", dob: "2007-04-15", attendance: 92, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A-" }, { subject: "WAAD", grade: "A"}, { subject: "OOPS", grade: "B+"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "A"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S07": { name: "Swatik Mohal", dob: "2007-09-01", attendance: 85, performance: "Average", grades: [{ subject: "Digital Electronics", grade: "B+" }, { subject: "WAAD", grade: "B+"}, { subject: "OOPS", grade: "A-"}, { subject: "DS", grade: "B"}, { subject: "Maths", grade: "A"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S08": { name: "Tauseef", dob: "2007-01-25", attendance: 68, performance: "Poor", grades: [{ subject: "Digital Electronics", grade: "C-" }, { subject: "WAAD", grade: "C+"}, { subject: "OOPS", grade: "B-"}, { subject: "DS", grade: "D"}, { subject: "Maths", grade: "C"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S09": { name: "Swayanshu", dob: "2007-06-19", attendance: 96, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A" }, { subject: "WAAD", grade: "A"}, { subject: "OOPS", grade: "A+"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "A-"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S10": { name: "Anubhav Lenka", dob: "2007-12-05", attendance: 81, performance: "Average", grades: [{ subject: "Digital Electronics", grade: "B" }, { subject: "WAAD", grade: "B"}, { subject: "OOPS", grade: "C+"}, { subject: "DS", grade: "B-"}, { subject: "Maths", grade: "B+"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S11": { name: "Deepanjali Bhol", dob: "2007-03-14", attendance: 94, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A" }, { subject: "WAAD", grade: "A-"}, { subject: "OOPS", grade: "A"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "B+"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S12": { name: "Ananya Mishra", dob: "2007-10-20", attendance: 89, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "B+" }, { subject: "WAAD", grade: "A-"}, { subject: "OOPS", grade: "A-"}, { subject: "DS", grade: "B+"}, { subject: "Maths", grade: "A"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: false }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S13": { name: "Ali", dob: "2007-05-28", attendance: 74, performance: "Poor", grades: [{ subject: "Digital Electronics", grade: "C" }, { subject: "WAAD", grade: "C+"}, { subject: "OOPS", grade: "D"}, { subject: "DS", grade: "C"}, { subject: "Maths", grade: "B-"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] },
+                "S14": { name: "Erfan", dob: "2007-08-03", attendance: 84, performance: "Average", grades: [{ subject: "Digital Electronics", grade: "A-" }, { subject: "WAAD", grade: "B"}, { subject: "OOPS", grade: "B"}, { subject: "DS", grade: "B-"}, { subject: "Maths", grade: "C+"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: true }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: false }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: false }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: true }], notes: [] },
+                "S15": { name: "Thanos", dob: "2007-02-09", attendance: 91, performance: "Good", grades: [{ subject: "Digital Electronics", grade: "A" }, { subject: "WAAD", grade: "A-"}, { subject: "OOPS", grade: "A"}, { subject: "DS", grade: "A"}, { subject: "Maths", grade: "A-"}], assignments: [{ title: "K-Map Simplification", dueDate: "2025-09-25", submitted: false }, { title: "Responsive CSS", dueDate: "2025-09-26", submitted: true }, { title: "Inheritance Model", dueDate: "2025-09-27", submitted: true }, { title: "Linked List Algo", dueDate: "2025-09-28", submitted: true }, { title: "Calculus Problems", dueDate: "2025-09-29", submitted: false }], notes: [] }
+            },
+            classes: {
+                "C01": { name: "Section A", subject: "Digital Electronics", syllabusCompleted: 75, studentIds: ["S10", "S11", "S12", "S13", "S14","S15"] },
+                "C02": { name: "Section B", subject: "WAAD", syllabusCompleted: 60, studentIds: ["S01", "S02", "S03", "S04", "S05","S06"] },
+                "C03": { name: "Section C", subject: "OOPS", syllabusCompleted: 45, studentIds: ["S07", "S08", "S09", "S10"] }
+            }
+        },
+
+        elements: {
+            container: null, dashboardView: null, logoutBtn: null,
+            loginOptionBtns: null, toastContainer: null,
+        },
+
+        cacheDOMElements: function() {
+            this.elements.container = document.getElementById('container');
+            this.elements.dashboardView = document.getElementById('dashboard-view');
+            this.elements.logoutBtn = document.getElementById('logoutBtn');
+            this.elements.loginOptionBtns = document.querySelectorAll('#loginOptions .sidebar-btn');
+            this.elements.toastContainer = document.getElementById('toast-container');
+        },
+
+        init: function() {
+            this.cacheDOMElements();
+            this.elements.dashboardView.style.display = 'none';
+            this.elements.logoutBtn.style.display = 'none';
+            this.elements.container.classList.remove('dashboard-active');
+            const loginViewHTML = `<div id="login-view"><h1 id="welcome-message">Welcome!</h1><form id="loginForm"></form></div>`;
+            this.elements.dashboardView.innerHTML = loginViewHTML;
+            this.elements.dashboardView.style.display = 'block';
+            this.bindEvents();
+        },
+
+        bindEvents: function() {
+            this.elements.loginOptionBtns[0].onclick = () => this.handlers.showForm('student', this.elements.loginOptionBtns[0]);
+            this.elements.loginOptionBtns[1].onclick = () => this.handlers.showForm('teacher', this.elements.loginOptionBtns[1]);
+            this.elements.loginOptionBtns[2].onclick = () => this.handlers.showForm('admin', this.elements.loginOptionBtns[2]);
+            this.elements.logoutBtn.onclick = this.handlers.logout;
+        },
+
+        utils: {
+            showToast: function(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                App.elements.toastContainer.appendChild(toast);
+                setTimeout(() => toast.classList.add('show'), 10);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    toast.addEventListener('transitionend', () => toast.remove());
+                }, 3000);
+            }
+        },
+
+        handlers: {
+            showForm: function(type, element) {
+                document.getElementById('welcome-message').style.display = 'none';
+                App.elements.loginOptionBtns.forEach(btn => btn.classList.remove('active'));
+                element.classList.add('active');
+                const loginForm = document.getElementById('loginForm');
+                let formHTML = '';
+                if (type === 'student') formHTML = `<h2>Student Login</h2><label for="userId">Student ID:</label><input type="text" id="userId" value="S01"><label for="userDob">Date of Birth:</label><input type="date" id="userDob" value="2007-05-12"><button type="submit" class="submit-btn">Login</button>`;
+                else if (type === 'teacher') formHTML = `<h2>Teacher Login</h2><label for="userId">Teacher ID:</label><input type="text" id="userId" value="T01"><label for="tPass">Password:</label><input type="password" id="tPass" placeholder="••••••••"><button type="submit" class="submit-btn">Login</button>`;
+                else if (type === 'admin') formHTML = `<h2>Admin Login</h2><label for="userId">Admin ID:</label><input type="text" id="userId" value="A01"><label for="aPass">Password:</label><input type="password" id="aPass" placeholder="••••••••"><button type="submit" class="submit-btn">Login</button>`;
+                loginForm.innerHTML = formHTML;
+                loginForm.onsubmit = (event) => { event.preventDefault(); App.handlers.handleLogin(type); };
+            },
+
+            handleLogin: function(userType) {
+                const userId = document.getElementById('userId').value.toUpperCase();
+                let user;
+                const db = App.db;
+                if (userType === 'student') {
+                    const userDob = document.getElementById('userDob').value;
+                    user = db.students[userId];
+                    if (!user || user.dob !== userDob) { App.utils.showToast("Invalid Student ID or Date of Birth.", "error"); return; }
+                } else if (userType === 'teacher') {
+                    user = db.teachers[userId];
+                    if (!user) { App.utils.showToast("Invalid Teacher ID.", "error"); return; }
+                } else if (userType === 'admin') {
+                    user = db.admins[userId];
+                    if (!user) { App.utils.showToast("Invalid Admin ID.", "error"); return; }
+                }
+                App.utils.showToast(`Welcome, ${user.name}!`);
+                setTimeout(() => {
+                    App.elements.container.classList.add('dashboard-active');
+                    App.elements.logoutBtn.style.display = 'block';
+                    if (userType === 'student') App.render.studentDashboard(userId); 
+                    else if (userType === 'teacher') App.render.teacherDashboard(userId);
+                    else if (userType === 'admin') App.render.adminDashboard();
+                }, 500);
+            },
+
+            logout: function() { if (confirm("Are you sure you want to log out?")) { location.reload(); } },
+            addTeacher: function() { 
+                const name = document.getElementById('newTeacherName').value; 
+                const id = document.getElementById('newTeacherId').value.toUpperCase(); 
+                if (!name || !id) { App.utils.showToast('All fields required.', 'error'); return; } 
+                if (App.db.teachers[id]) { App.utils.showToast('Teacher ID already exists.', 'error'); return; } 
+                App.db.teachers[id] = { name: name, subject: "Not Assigned", classes: [] }; 
+                App.utils.showToast('Teacher added successfully.'); 
+                App.render.adminDashboard(); 
+            },
+
+            removeTeacher: function(teacherId) { 
+                if (confirm(`Are you sure you want to remove ${App.db.teachers[teacherId].name}?`)) { 
+                    delete App.db.teachers[teacherId]; 
+                    App.utils.showToast('Teacher removed.', 'error'); 
+                    App.render.adminDashboard(); 
+                } 
+            },
+
+            addStudent: function() { 
+                const name = document.getElementById('newStudentName').value; 
+                const id = document.getElementById('newStudentId').value.toUpperCase(); 
+                const dob = document.getElementById('newStudentDob').value; 
+                if (!name || !id || !dob) { App.utils.showToast('All fields required.', 'error'); return; } 
+                if (App.db.students[id]) { App.utils.showToast('Student ID already exists.', 'error'); return; } 
+                App.db.students[id] = { name, dob, attendance: 100, performance: "New", grades: [], assignments: [], notes: [] }; 
+                App.utils.showToast('Student added successfully.'); 
+                App.render.adminDashboard(); 
+            },
+
+            removeStudent: function(studentId) { 
+                if (confirm(`Are you sure you want to remove ${App.db.students[studentId].name}?`)) { 
+                    Object.values(App.db.classes).forEach(c => { 
+                        const i = c.studentIds.indexOf(studentId); 
+                        if (i > -1) c.studentIds.splice(i, 1); 
+                    }); 
+                    delete App.db.students[studentId]; 
+                    App.utils.showToast('Student removed.', 'error'); 
+                    App.render.adminDashboard(); 
+                } 
+            },
+
+            assignStudentToClass: function(studentId, classId) {
+                Object.values(App.db.classes).forEach(c => {
+                    const index = c.studentIds.indexOf(studentId);
+                    if (index > -1) c.studentIds.splice(index, 1);
+                });
+                if (classId) {
+                    App.db.classes[classId].studentIds.push(studentId);
+                    App.utils.showToast(`${App.db.students[studentId].name} assigned to ${App.db.classes[classId].name}.`);
+                } else {
+                    App.utils.showToast(`${App.db.students[studentId].name} has been unassigned.`);
+                }
+                App.render.adminDashboard(document.getElementById('admin-search').value);
+            },
+
+            submitStudentAssignment: function(studentId, assignmentTitle) {
+                const student = App.db.students[studentId];
+                const assignment = student.assignments.find(a => a.title === assignmentTitle);
+                if (assignment) {
+                    assignment.submitted = true;
+                }
+                App.utils.showToast('Assignment submitted!');
+                App.render.studentDashboard(studentId);
+            },
+
+            updateStudentPerformance: function(studentId, newPerformance) {
+                App.db.students[studentId].performance = newPerformance;
+                App.utils.showToast(`${App.db.students[studentId].name}'s performance updated.`);
+            },
+
+            updateSyllabus: function() {
+                const newSyllabus = document.getElementById('syllabus-slider').value;
+                App.db.classes[App.state.currentClassId].syllabusCompleted = newSyllabus;
+                App.utils.showToast('Syllabus progress saved.');
+                App.render.classView(App.state.currentClassId, document.querySelector('.tab-btn.active'));
+            }
+        },
+
+        render: {
+            adminDashboard: function(searchTerm = '') {
+                const classOptionsHTML = Object.keys(App.db.classes).map(id => `<option value="${id}">${App.db.classes[id].name}</option>`).join('');
+                const lowerCaseSearch = searchTerm.toLowerCase();
+                const filteredTeachers = Object.keys(App.db.teachers).filter(id => App.db.teachers[id].name.toLowerCase().includes(lowerCaseSearch));
+                const filteredStudents = Object.keys(App.db.students).filter(id => App.db.students[id].name.toLowerCase().includes(lowerCaseSearch));
+                const teachersHTML = filteredTeachers.map(id => {
+                    const teacher = App.db.teachers[id];
+                    return `<li><span>${teacher.name} (ID: ${id})</span><button class="remove-btn" data-teacher-id="${id}">Remove</button></li>`;
+                }).join('');
+                const studentsHTML = filteredStudents.map(id => {
+                    const student = App.db.students[id];
+                    const currentClassId = Object.keys(App.db.classes).find(cId => App.db.classes[cId].studentIds.includes(id)) || "";
+                    return `<li><span>${student.name} (ID: ${id})</span><div><select class="assign-student-class" data-student-id="${id}" style="width:150px;padding:0.2rem;font-size:0.8rem;margin-bottom:0;"><option value="">Unassign</option>${classOptionsHTML.replace(`value="${currentClassId}"`, `value="${currentClassId}" selected`)}</select><button class="remove-btn" data-student-id="${id}">Remove</button></div></li>`;
+                }).join('');
+
+                App.elements.dashboardView.innerHTML = `<h1>Admin Control Panel</h1><div class="card" style="margin-bottom:1.5rem;"><input type="search" id="admin-search" placeholder="Search users by name..." value="${searchTerm}" autocomplete="off"></div><div class="dashboard-grid"><div class="card"><h3>Manage Teachers</h3><ul>${teachersHTML||'<li>No matches found.</li>'}</ul><form id="addTeacherForm"><h3 style="margin-top:2rem;">Add New Teacher</h3><input type="text" id="newTeacherName" required placeholder="Full Name"><input type="text" id="newTeacherId" required placeholder="Unique ID (e.g., T06)"><button type="submit" class="submit-btn">Add Teacher</button></form></div><div class="card"><h3>Manage Students</h3><ul>${studentsHTML||'<li>No matches found.</li>'}</ul><form id="addStudentForm"><h3 style="margin-top:2rem;">Add New Student</h3><input type="text" id="newStudentName" required placeholder="Full Name"><input type="text" id="newStudentId" required placeholder="Unique ID (e.g., S16)"><label for="newStudentDob">Date of Birth:</label><input type="date" id="newStudentDob" required><button type="submit" class="submit-btn">Add Student</button></form></div></div>`;
+                
+                // Post-render event binding
+                const searchInput = document.getElementById('admin-search');
+                document.getElementById('addTeacherForm').onsubmit = (e) => { e.preventDefault(); App.handlers.addTeacher(); };
+                document.getElementById('addStudentForm').onsubmit = (e) => { e.preventDefault(); App.handlers.addStudent(); };
+                searchInput.onkeyup = (e) => App.render.adminDashboard(e.target.value);
+                searchInput.focus();
+                searchInput.selectionStart = searchInput.selectionEnd = searchInput.value.length;
+                document.querySelectorAll('.remove-btn[data-teacher-id]').forEach(btn => btn.onclick = () => App.handlers.removeTeacher(btn.dataset.teacherId));
+                document.querySelectorAll('.remove-btn[data-student-id]').forEach(btn => btn.onclick = () => App.handlers.removeStudent(btn.dataset.studentId));
+                document.querySelectorAll('.assign-student-class').forEach(sel => sel.onchange = () => App.handlers.assignStudentToClass(sel.dataset.studentId, sel.value));
+            },
+
+            teacherDashboard: function(teacherId) {
+                App.state.currentTeacherId = teacherId;
+                const teacher = App.db.teachers[teacherId];
+                const tabsHTML = teacher.classes.map((id, index) => `<button class="tab-btn ${index === 0 ? 'active' : ''}" data-class-id="${id}">${App.db.classes[id].name}</button>`).join('');
+                App.elements.dashboardView.innerHTML = `<h1>Welcome, ${teacher.name}!</h1><div class="tabs">${tabsHTML}</div><div id="class-content-view"></div>`;
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => App.render.classView(btn.dataset.classId, btn));
+                if (teacher.classes.length > 0) App.render.classView(teacher.classes[0], document.querySelector('.tab-btn'));
+            },
+
+            classView: function(classId, element) {
+                App.state.currentClassId = classId;
+                if (element) {
+                    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                    element.classList.add('active');
+                }
+                const classInfo = App.db.classes[classId];
+                const studentsHTML = classInfo.studentIds.map(id => {
+                    const student = App.db.students[id]; if (!student) return '';
+                    return `<div class="student-item">
+                        <span><strong>${student.name}</strong><br>
+                        <select class="performance-select" data-student-id="${id}" style="padding:0.2rem;font-size:0.8rem;margin-top:5px;border-radius:5px;">
+                            <option value="Good" ${student.performance==='Good'?'selected':''}>Good</option>
+                            <option value="Average" ${student.performance==='Average'?'selected':''}>Average</option>
+                            <option value="Poor" ${student.performance==='Poor'?'selected':''}>Poor</option>
+                        </select></span>
+                        <div class="circular-progress" style="--progress-value:${student.attendance}"><span class="progress-value">${student.attendance}%</span></div>
+                    </div>`;
+                }).join('');
+                
+                document.getElementById('class-content-view').innerHTML = `<div class="dashboard-grid"><div class="card" style="grid-column:1/-1;"><h3>${classInfo.name} Overview (${classInfo.subject})</h3><div class="form-inline"><label style="margin-bottom:0;">Syllabus Completed: ${classInfo.syllabusCompleted}%</label><input type="range" min="0" max="100" value="${classInfo.syllabusCompleted}" id="syllabus-slider" style="margin-bottom:0;"><button id="save-syllabus-btn" class="action-btn" style="flex-grow:0;width:100px;">Save</button></div><div class="dashboard-actions"><button id="take-attendance-btn" class="action-btn">Take Attendance</button><button id="create-assignment-btn" class="action-btn">Create Assignment</button></div></div><div class="card" style="grid-column:1/-1;"><h3>Student Roster (${classInfo.studentIds.length} Students)</h3><div class="student-list">${studentsHTML||'<p>No students enrolled.</p>'}</div></div></div>`;
+                
+                document.getElementById('take-attendance-btn').onclick = App.modals.openAttendance;
+                document.getElementById('create-assignment-btn').onclick = App.modals.openAssignment;
+                document.getElementById('save-syllabus-btn').onclick = App.handlers.updateSyllabus;
+                document.querySelectorAll('.performance-select').forEach(sel => sel.onchange = () => App.handlers.updateStudentPerformance(sel.dataset.studentId, sel.value));
+            },
+
+            studentDashboard: function(studentId) {
+                const student = App.db.students[studentId];
+                const teacherOptionsHTML = Object.keys(App.db.teachers).map(id => `<option value="${id}">${App.db.teachers[id].name} - (${App.db.teachers[id].subject})</option>`).join('');
+                const assignmentsHTML = student.assignments.map((a, i) => {
+                    const submissionUI = a.submitted 
+                        ? `<div><span class="status-badge badge-good">Submitted</span></div>` 
+                        : `<div class="assignment-submission-form"><label for="file-upload-${i}">Upload:</label><input type="file" id="file-upload-${i}"><button class="submit-assignment-btn" data-student-id="${studentId}" data-assignment-title="${a.title}">Submit</button></div>`;
+                    return `<li class="assignment-item"><div><span><strong>${a.title}</strong><br><small>Due: ${a.dueDate}</small></span></div>${submissionUI}</li>`;
+                }).join('') || '<li>No assignments.</li>';
+                const gradesHTML = student.grades.map(g => `<li><strong>${g.subject}:</strong> ${g.grade}</li>`).join('') || '<li>No grades.</li>';
+
+                App.elements.dashboardView.innerHTML = `<h1>Welcome, ${student.name}!</h1><div class="dashboard-grid"><div class="card"><h3>Schedule</h3><ul><li><strong>09:00 AM:</strong> Digital Electronics</li><li><strong>10:00 AM:</strong> WAAD</li><li><strong>11:00 AM:</strong> OOPS</li></ul></div><div class="card"><h3>Assignments</h3><ul>${assignmentsHTML}</ul></div><div class="card"><h3>Grades</h3><ul>${gradesHTML}</ul></div><div class="card" style="text-align:center;"><h3>Attendance</h3><div class="circular-progress" style="--progress-value:${student.attendance};width:100px;height:100px;margin:1rem auto;"><span class="progress-value">${student.attendance}%</span></div></div><div class="card" style="grid-column:1/-1;"><h3>Contact a Teacher</h3><form id="contact-form"><label for="teacher-select">Select Teacher:</label><select id="teacher-select">${teacherOptionsHTML}</select><label for="student-message">Message:</label><textarea id="student-message" rows="3" required></textarea><button type="submit" class="submit-btn">Send</button></form></div></div>`;
+                
+                document.getElementById('contact-form').onsubmit = e => { e.preventDefault(); App.utils.showToast('Message Sent!'); e.target.reset(); };
+                document.querySelectorAll('.submit-assignment-btn').forEach(btn => btn.onclick = () => App.handlers.submitStudentAssignment(btn.dataset.studentId, btn.dataset.assignmentTitle));
+            }
+        },
+
+        modals: {
+            open: function(modalId) { document.getElementById(modalId).classList.remove('hidden'); },
+            close: function(modalId) { document.getElementById(modalId).classList.add('hidden'); },
+            setupCloseButtons: function() { document.querySelectorAll('.modal-close-btn').forEach(btn => btn.onclick = () => this.close(btn.closest('.modal-overlay').id)); },
+
+            openAttendance: function() {
+                const classInfo = App.db.classes[App.state.currentClassId];
+                const modalBody = document.getElementById('attendance-modal-body');
+                document.getElementById('attendance-modal-title').innerText = `Attendance for ${classInfo.name}`;
+                modalBody.innerHTML = classInfo.studentIds.map(id => `<div class="attendance-modal-item" data-student-id="${id}"><span>${App.db.students[id].name}</span><div><input type="radio" id="present-${id}" name="attendance-${id}" value="present" checked><label for="present-${id}"> P</label><input type="radio" id="absent-${id}" name="attendance-${id}" value="absent" style="margin-left:1rem;"><label for="absent-${id}"> A</label></div></div>`).join('') || '<p>No students in this class.</p>';
+                document.getElementById('saveAttendanceBtn').onclick = App.modals.saveAttendance;
+                App.modals.setupCloseButtons();
+                App.modals.open('attendanceModal');
+            },
+
+            saveAttendance: function() {
+                document.querySelectorAll('.attendance-modal-item').forEach(item => {
+                    const student = App.db.students[item.dataset.studentId];
+                    if (item.querySelector('input[value="present"]').checked && student.attendance < 100) student.attendance++;
+                    else if (item.querySelector('input[value="absent"]').checked && student.attendance > 0) student.attendance--;
+                });
+                App.modals.close('attendanceModal');
+                App.utils.showToast('Attendance updated!');
+                App.render.classView(App.state.currentClassId, document.querySelector('.tab-btn.active'));
+            },
+
+            openAssignment: function() {
+                document.getElementById('submitAssignmentBtn').onclick = App.modals.submitAssignment;
+                App.modals.setupCloseButtons();
+                App.modals.open('assignmentModal');
+            },
+
+            submitAssignment: function() {
+                const title = document.getElementById('assignment-title').value;
+                const due = document.getElementById('assignment-due').value;
+                const fileInput = document.getElementById('assignment-file');
+                if (!title || !due) { App.utils.showToast('Title and Due Date are required.', 'error'); return; }
+                const fileName = fileInput.value ? fileInput.value.split('\\').pop() : null;
+                const newAssignment = { title: title, dueDate: due, submitted: false, file: fileName };
+                App.db.classes[App.state.currentClassId].studentIds.forEach(id => {
+                    App.db.students[id].assignments.push({...newAssignment});
+                });
+                fileInput.value = '';
+                document.getElementById('assignment-title').value = '';
+                document.getElementById('assignment-due').value = '';
+                App.modals.close('assignmentModal');
+                App.utils.showToast('Assignment created.');
+            }
+        }
+    };
+
+    window.onload = function() {
+        App.init();
+    };
+
+})();
+  </script>
+</body>
+</html>
